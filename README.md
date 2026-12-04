@@ -51,6 +51,8 @@ Estas cuentas son únicamente para la base de datos de demostración local. Cám
 | `almacen` | `almacen123` | Almacenero (Dashboard, Productos, Inventario, Alertas) |
 | `analista` | `analista123` | Analista (Dashboard, Alertas, Reportes) |
 
+También puedes crear una cuenta desde la pestaña **Registrarse** del login. El registro público exige una contraseña de al menos 8 caracteres y asigna automáticamente el rol Vendedor; no permite elegir roles administrativos.
+
 ## Pruebas Unitarias
 ```powershell
 python -m pytest -q

@@ -1,12 +1,15 @@
 """Servicio de autenticación y gestión dinámica de Roles y Usuarios (RBAC) en MySQL."""
 
 import json
+import re
 from typing import Any, Dict, List, Optional
 
 from database.connection import connect
 from models.exceptions import AutenticacionError, ValidacionError
 from models.security import hash_password, verify_password
 from models.usuario import Rol, Usuario
+
+PERMISOS_REGISTRO = {"dashboard", "productos", "ventas", "acerca"}
 
 
 def _parse_permisos(raw: str) -> List[str]:
@@ -185,6 +188,52 @@ def crear_usuario(
         uid = cur.lastrowid
         cur.close()
         return uid
+
+
+def registrar_usuario(
+    username: str,
+    nombre_completo: str,
+    email: str,
+    password: str,
+    confirmar_password: str,
+) -> int:
+    """Registra una cuenta pública activa con permisos limitados al rol Vendedor."""
+    uname = (username or "").strip().lower()
+    nombre = (nombre_completo or "").strip()
+    correo = (email or "").strip()
+
+    if not re.fullmatch(r"[a-z0-9._-]{3,50}", uname):
+        raise ValidacionError(
+            "El usuario debe tener entre 3 y 50 caracteres: letras, números, punto, guion o guion bajo."
+        )
+    if not nombre or len(nombre) > 120:
+        raise ValidacionError("Ingresa un nombre completo de hasta 120 caracteres.")
+    if correo and (len(correo) > 120 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", correo)):
+        raise ValidacionError("Ingresa un correo electrónico válido de hasta 120 caracteres.")
+    if len(password or "") < 8:
+        raise ValidacionError("La contraseña debe tener al menos 8 caracteres.")
+    if password != confirmar_password:
+        raise ValidacionError("Las contraseñas no coinciden.")
+
+    with connect() as conn:
+        cur = conn.cursor(dictionary=True)
+        cur.execute(
+            "SELECT id, permisos FROM roles WHERE LOWER(nombre)=%s AND es_sistema=1 LIMIT 1",
+            ("vendedor",),
+        )
+        rol_vendedor = cur.fetchone()
+        cur.close()
+
+    if not rol_vendedor:
+        raise ValidacionError("No se encontró el rol base de Vendedor. Contacta al administrador.")
+
+    permisos = set(_parse_permisos(rol_vendedor["permisos"]))
+    if not permisos.issubset(PERMISOS_REGISTRO):
+        raise ValidacionError(
+            "El registro está temporalmente deshabilitado porque el rol Vendedor tiene permisos adicionales."
+        )
+
+    return crear_usuario(uname, nombre, correo, password, int(rol_vendedor["id"]), activo=True)
 
 
 def actualizar_usuario(
