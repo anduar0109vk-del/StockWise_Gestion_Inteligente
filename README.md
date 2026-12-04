@@ -8,6 +8,7 @@ Proyecto académico para el curso **Lenguajes de Programación (100000SI68)** de
 - **Streamlit** (Interfaz web interactiva con control de acceso por roles)
 - **Pandas & NumPy** (Ciencia de datos y métricas estadísticas)
 - **Plotly** (Gráficos interactivos construidos con datos actuales de MySQL)
+- **openpyxl & ReportLab** (Exportación de reportes a Excel y PDF)
 - **Pytest** (Pruebas unitarias)
 
 ## Configuración de Base de Datos en MySQL Workbench

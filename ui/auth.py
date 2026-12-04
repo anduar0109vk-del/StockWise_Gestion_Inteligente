@@ -1,16 +1,20 @@
 """Pantalla de inicio de sesión de StockWise."""
 
+from pathlib import Path
+
 import streamlit as st
 
 from database.schema import initialize_database
 from services.auth_service import autenticar_usuario
+
+LOGO_PATH = Path(__file__).resolve().parents[1] / "assets" / "stockwise_wordmark.png"
 
 
 def render_login() -> None:
     """Muestra el formulario de autenticación y las cuentas de demostración."""
     _, col_centro, _ = st.columns([1, 1.4, 1])
     with col_centro:
-        st.markdown("## :material/inventory_2: StockWise")
+        st.image(str(LOGO_PATH), width=270)
         st.caption("Sistema Inteligente de Gestión y Análisis de Inventario · MySQL + Multiparadigma")
 
         with st.form("login_form"):

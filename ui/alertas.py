@@ -9,11 +9,11 @@ from services.producto_service import listar_productos
 
 def render_alertas() -> None:
     st.title(":material/psychology: Alertas Inteligentes (Motor de Reglas Lógicas)")
-    st.caption("Evaluación declarativa de hechos, predicados y reglas con control de prioridad e indeterminismo.")
+    st.caption("Avisos priorizados para facilitar la revisión y reposición del inventario.")
 
     productos = listar_productos()
     if not productos:
-        st.info("No hay productos registrados para evaluar.")
+        st.info("No hay productos activos para evaluar alertas.", icon=":material/info:")
         return
 
     severidad = st.selectbox("Filtrar por severidad", ["Todas", "Crítica", "Alta", "Media", "Baja"])
@@ -26,12 +26,43 @@ def render_alertas() -> None:
     c3.metric("Alertas inferidas", len(conclusiones))
 
     if conclusiones:
+        conteo_severidad = pd.Series([c["severidad"] for c in conclusiones]).value_counts()
+        mensajes = [
+            ("Crítica", st.error, ":material/error:", "Atienda estos casos de inmediato."),
+            ("Alta", st.warning, ":material/warning:", "Revise y programe acciones prioritarias."),
+            ("Media", st.info, ":material/info:", "Se recomienda revisar estos productos."),
+            ("Baja", st.info, ":material/notifications:", "Mantenga estos casos bajo seguimiento."),
+        ]
+        for nivel, mostrar, icono, recomendacion in mensajes:
+            cantidad = int(conteo_severidad.get(nivel, 0))
+            if cantidad:
+                mostrar(
+                    f"**Alerta {nivel.lower()}:** {cantidad} caso(s). {recomendacion}",
+                    icon=icono,
+                )
+
         df = pd.DataFrame(conclusiones)[
             ["regla", "severidad", "codigo", "producto", "almacen", "stock", "minimo", "condicion", "conclusion", "recomendacion"]
-        ]
+        ].rename(
+            columns={
+                "regla": "Regla",
+                "severidad": "Severidad",
+                "codigo": "Código",
+                "producto": "Producto",
+                "almacen": "Almacén",
+                "stock": "Stock actual",
+                "minimo": "Stock mínimo",
+                "condicion": "Condición detectada",
+                "conclusion": "Alerta",
+                "recomendacion": "Acción recomendada",
+            }
+        )
         st.dataframe(df, use_container_width=True, hide_index=True)
     else:
-        st.success("No se encontraron alertas para el filtro seleccionado.")
+        st.success(
+            "No se detectaron alertas para el filtro seleccionado. El inventario cumple los criterios configurados.",
+            icon=":material/check_circle:",
+        )
 
     with st.expander(":material/menu_book: Base de conocimiento y reglas configuradas"):
         reglas_info = [

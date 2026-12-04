@@ -25,16 +25,16 @@ def render_inventario() -> None:
             format_func=lambda p: f"{p['codigo']} - {p['nombre']} (Stock actual: {p['stock']})",
         )
         tipo = c2.selectbox("Tipo de movimiento", ["ENTRADA", "SALIDA", "AJUSTE", "TRANSFERENCIA"])
-        cantidad = c3.number_input("Cantidad", min_value=1, step=1, value=1)
+        cantidad = c3.number_input("Cantidad", step=1, value=1)
         motivo = st.text_input("Motivo / Referencia", value="Reposición de almacén")
 
         if st.form_submit_button("Guardar movimiento", type="primary"):
             try:
                 mid = registrar_movimiento(prod["id"], int(cantidad), tipo, motivo, usuario_id=usuario.id)
-                st.success(f"Movimiento #{mid} ({tipo}) registrado en MySQL.")
+                st.success(f"Movimiento #{mid} ({tipo}) registrado correctamente.", icon=":material/check_circle:")
                 st.rerun()
             except Exception as exc:
-                st.error(str(exc))
+                st.error(f"No se pudo registrar el movimiento. {exc}", icon=":material/error:")
 
     st.subheader("Historial de Movimientos")
     movs = listar_movimientos(100)

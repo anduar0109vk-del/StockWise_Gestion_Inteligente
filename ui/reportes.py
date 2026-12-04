@@ -7,6 +7,7 @@ import streamlit as st
 
 from services.inventario_service import listar_movimientos
 from services.producto_service import listar_productos
+from services.report_exports import crear_excel_reportes, crear_pdf_reportes
 from services.reportes_service import (
     distribucion_por_categoria,
     estadisticas_numpy,
@@ -130,7 +131,30 @@ def render_reportes() -> None:
         st.info("Aún no hay ventas para generar un ranking de productos.")
 
     st.divider()
-    st.subheader(":material/download: Exportación de Datos (CSV)")
+    st.subheader(":material/download: Exportación de Datos")
+    detalles = listar_detalle_ventas(500)
+    df_ventas = pd.DataFrame(
+        detalles,
+        columns=[
+            "venta_id",
+            "fecha",
+            "cliente",
+            "canal",
+            "codigo",
+            "producto",
+            "categoria",
+            "cantidad",
+            "precio_unitario",
+            "subtotal",
+        ],
+    )
+    movimientos = listar_movimientos(500)
+    df_movimientos = pd.DataFrame(
+        movimientos,
+        columns=["id", "fecha", "tipo", "cantidad", "motivo", "codigo", "producto", "usuario"],
+    )
+
+    st.markdown("#### Archivos CSV")
     e1, e2, e3 = st.columns(3)
     e1.download_button(
         "Descargar Inventario CSV",
@@ -139,21 +163,60 @@ def render_reportes() -> None:
         "text/csv",
         use_container_width=True,
     )
-    detalles = listar_detalle_ventas(500)
     if detalles:
         e2.download_button(
             "Descargar Ventas CSV",
-            pd.DataFrame(detalles).to_csv(index=False).encode("utf-8-sig"),
+            df_ventas.to_csv(index=False).encode("utf-8-sig"),
             "ventas_stockwise.csv",
             "text/csv",
             use_container_width=True,
         )
-    movs = listar_movimientos(500)
-    if movs:
+    if movimientos:
         e3.download_button(
             "Descargar Movimientos CSV",
-            pd.DataFrame(movs).to_csv(index=False).encode("utf-8-sig"),
+            df_movimientos.to_csv(index=False).encode("utf-8-sig"),
             "movimientos_stockwise.csv",
             "text/csv",
             use_container_width=True,
         )
+
+    st.markdown("#### Reporte completo")
+    hojas_excel = {
+        "Inventario": df_prod,
+        "Ventas": df_ventas,
+        "Movimientos": df_movimientos,
+    }
+    columnas_inventario_pdf = [
+        "codigo",
+        "nombre",
+        "categoria_nombre",
+        "almacen_nombre",
+        "tipo_producto",
+        "precio",
+        "costo",
+        "stock",
+        "minimo",
+        "maximo",
+    ]
+    secciones_pdf = {
+        "Inventario": df_prod.reindex(
+            columns=[col for col in columnas_inventario_pdf if col in df_prod.columns]
+        ),
+        "Ventas": df_ventas,
+        "Movimientos": df_movimientos,
+    }
+    pdf_columns = st.columns(2)
+    pdf_columns[0].download_button(
+        "Descargar Excel (.xlsx)",
+        crear_excel_reportes(hojas_excel),
+        "reportes_stockwise.xlsx",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        use_container_width=True,
+    )
+    pdf_columns[1].download_button(
+        "Descargar PDF",
+        crear_pdf_reportes(secciones_pdf),
+        "reportes_stockwise.pdf",
+        "application/pdf",
+        use_container_width=True,
+    )

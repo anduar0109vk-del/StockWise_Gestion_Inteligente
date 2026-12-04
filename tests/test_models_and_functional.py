@@ -44,7 +44,7 @@ def test_herencia_polimorfismo():
 
 
 def test_validacion_negativos():
-    with pytest.raises(ValidacionError):
+    with pytest.raises(ValidacionError, match="El precio y el costo no pueden ser negativos"):
         Producto(codigo="X1", nombre="Malo", categoria_id=1, almacen_id=1, precio=-5.0, stock=1)
 
 

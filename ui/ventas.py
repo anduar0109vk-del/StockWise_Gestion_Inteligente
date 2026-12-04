@@ -28,26 +28,31 @@ def render_ventas() -> None:
                 st.markdown("#### Selecciona las cantidades")
                 items = {}
                 total_preview = 0.0
+                cantidad_negativa = False
                 for p in productos:
                     qty = st.number_input(
                         f"{p['codigo']} · {p['nombre']} | S/ {p['precio']:.2f} | Stock: {p['stock']}",
-                        min_value=0,
-                        max_value=int(p["stock"]),
                         step=1,
                         key=f"venta_qty_{p['id']}",
                     )
+                    cantidad_negativa = cantidad_negativa or qty < 0
                     if qty > 0:
                         items[p["id"]] = int(qty)
                         total_preview += float(p["precio"]) * int(qty)
 
                 st.info(f"Total estimado de la venta: **S/ {total_preview:,.2f}**")
                 if st.form_submit_button("Confirmar venta", type="primary"):
-                    try:
-                        vid, total = registrar_venta(items, cliente=cliente, canal=canal, usuario_id=usuario.id)
-                        st.success(f"Venta #{vid} registrada por S/ {total:,.2f}. Stock y gráficos actualizados.")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(str(exc))
+                    if cantidad_negativa:
+                        st.error("No se registró la venta. Las cantidades no pueden ser negativas.", icon=":material/error:")
+                    elif not items:
+                        st.warning("Selecciona al menos un producto con una cantidad mayor que cero.", icon=":material/warning:")
+                    else:
+                        try:
+                            vid, total = registrar_venta(items, cliente=cliente, canal=canal, usuario_id=usuario.id)
+                            st.success(f"Venta #{vid} registrada por S/ {total:,.2f}. Stock y gráficos actualizados.", icon=":material/check_circle:")
+                            st.rerun()
+                        except Exception as exc:
+                            st.error(f"No se pudo registrar la venta. {exc}", icon=":material/error:")
 
     with tab_hist:
         ventas = listar_ventas()

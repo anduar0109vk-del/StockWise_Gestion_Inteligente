@@ -24,3 +24,4 @@ Los comercios pequeños y medianos necesitan controlar productos, almacenes, ent
    - Hechos (`HechoProducto`), predicados (`stock_agotado`, `stock_bajo`, `sobre_stock`, `producto_vencido`, `proximo_a_vencer`), reglas declarativas con prioridad, control de ejecución e indeterminismo (un producto puede activar múltiples reglas).
    - *Nota:* Es un motor de reglas implementado en Python, no un intérprete Prolog externo.
 5. **Ciencia de Datos**: `NumPy` para estadísticos descriptivos (media, mediana, desviación estándar, percentiles) y `Pandas` + `Plotly` para gráficos interactivos generados desde datos actuales de MySQL.
+6. **Exportación de Reportes**: `openpyxl` genera un libro Excel con hojas de inventario, ventas y movimientos; `ReportLab` genera un PDF tabular imprimible. Se mantienen las descargas CSV por separado.

@@ -1,6 +1,9 @@
 """Punto de entrada principal de StockWise (Streamlit + MySQL + RBAC)."""
 
+from pathlib import Path
+
 import streamlit as st
+from PIL import Image
 
 from database.schema import initialize_database
 from ui.acerca import render_acerca
@@ -13,7 +16,11 @@ from ui.reportes import render_reportes
 from ui.usuarios import render_usuarios
 from ui.ventas import render_ventas
 
-st.set_page_config(page_title="StockWise | Gestión Inteligente", page_icon=":material/inventory_2:", layout="wide")
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+SIDEBAR_LOGO = ASSETS_DIR / "stockwise_logo_sidebar.png"
+FAVICON = Image.open(ASSETS_DIR / "stockwise_favicon.png").convert("RGBA")
+
+st.set_page_config(page_title="StockWise | Gestión Inteligente", page_icon=FAVICON, layout="wide")
 
 st.markdown(
     """
@@ -46,6 +53,10 @@ st.markdown(
     [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] h3 {
         color: #FFFFFF !important;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stImage"] img {
+        border-radius: 10px;
     }
 
     [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
@@ -156,7 +167,7 @@ def main() -> None:
         return
 
     with st.sidebar:
-        st.title(":material/inventory_2: StockWise")
+        st.image(str(SIDEBAR_LOGO), width=220)
         st.markdown(f":material/account_circle: **{usuario.nombre_completo}**")
         st.markdown(f":material/admin_panel_settings: Rol: **{usuario.rol.nombre}**")
         st.divider()

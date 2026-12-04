@@ -6,5 +6,5 @@
 4. **Ventas**: Selecciona cliente, canal y cantidades de productos disponibles. Al confirmar, MySQL registra la venta, el detalle, descuenta el stock y crea el movimiento de salida automáticamente.
 5. **Inventario**: Registra movimientos manuales (`ENTRADA`, `SALIDA`, `AJUSTE`, `TRANSFERENCIA`) y consulta la auditoría histórica.
 6. **Alertas Inteligentes**: Consulta las conclusiones del motor de reglas lógicas filtrando por severidad (`Crítica`, `Alta`, `Media`, `Baja`).
-7. **Reportes**: Revisa métricas estadísticas de NumPy, gráficos comparativos y descarga archivos CSV de inventario, ventas y movimientos.
+7. **Reportes**: Revisa métricas estadísticas de NumPy, gráficos comparativos y descarga CSV por conjunto de datos o un reporte completo en Excel (hojas separadas) y PDF.
 8. **Roles y Usuarios (Solo Administrador)**: Crea nuevos roles personalizados seleccionando sus módulos permitidos y registra o edita usuarios. Todos los cambios se almacenan en MySQL.

@@ -74,17 +74,17 @@ def render_productos() -> None:
                 c4, c5, c6 = st.columns(3)
                 cat_nom = c4.selectbox("Categoría", list(cat_map.keys()))
                 alm_nom = c5.selectbox("Almacén", list(alm_map.keys()))
-                precio = c6.number_input("Precio de venta (S/)", min_value=0.0, step=0.5, format="%.2f")
+                precio = c6.number_input("Precio de venta (S/)", step=0.5, format="%.2f")
 
                 c7, c8, c9, c10 = st.columns(4)
-                costo = c7.number_input("Costo unitario (S/)", min_value=0.0, step=0.5, format="%.2f")
-                stock = c8.number_input("Stock inicial", min_value=0, step=1, value=10)
-                minimo = c9.number_input("Stock mínimo", min_value=0, step=1, value=5)
-                maximo = c10.number_input("Stock máximo", min_value=0, step=1, value=100)
+                costo = c7.number_input("Costo unitario (S/)", step=0.5, format="%.2f")
+                stock = c8.number_input("Stock inicial", step=1, value=10)
+                minimo = c9.number_input("Stock mínimo", step=1, value=5)
+                maximo = c10.number_input("Stock máximo", step=1, value=100)
 
                 e1, e2 = st.columns(2)
                 fecha_venc = e1.date_input("Fecha de vencimiento (si es Perecible)", value=date.today() + timedelta(days=30))
-                garantia = e2.number_input("Garantía en meses (si es Electrónico)", min_value=0, step=1, value=12)
+                garantia = e2.number_input("Garantía en meses (si es Electrónico)", step=1, value=12)
 
                 if st.form_submit_button("Registrar producto", type="primary"):
                     try:
@@ -105,10 +105,10 @@ def render_productos() -> None:
                             },
                             usuario_id=usuario.id,
                         )
-                        st.success("Producto registrado correctamente en MySQL.")
+                        st.success("Producto registrado correctamente.", icon=":material/check_circle:")
                         st.rerun()
                     except Exception as exc:
-                        st.error(str(exc))
+                        st.error(f"No se pudo registrar el producto. {exc}", icon=":material/error:")
 
     with tab_editar:
         if not productos:
@@ -133,13 +133,13 @@ def render_productos() -> None:
                 alm_keys = list(alm_map.keys())
                 e_cat = a4.selectbox("Categoría", cat_keys, index=cat_keys.index(elegido["categoria_nombre"]))
                 e_alm = a5.selectbox("Almacén", alm_keys, index=alm_keys.index(elegido["almacen_nombre"]))
-                e_precio = a6.number_input("Precio (S/)", min_value=0.0, value=float(elegido["precio"]))
+                e_precio = a6.number_input("Precio (S/)", value=float(elegido["precio"]))
 
                 a7, a8, a9, a10 = st.columns(4)
-                e_costo = a7.number_input("Costo (S/)", min_value=0.0, value=float(elegido["costo"]))
-                e_stock = a8.number_input("Stock", min_value=0, step=1, value=int(elegido["stock"]))
-                e_min = a9.number_input("Mínimo", min_value=0, step=1, value=int(elegido["minimo"]))
-                e_max = a10.number_input("Máximo", min_value=0, step=1, value=int(elegido["maximo"]))
+                e_costo = a7.number_input("Costo (S/)", value=float(elegido["costo"]))
+                e_stock = a8.number_input("Stock", step=1, value=int(elegido["stock"]))
+                e_min = a9.number_input("Mínimo", step=1, value=int(elegido["minimo"]))
+                e_max = a10.number_input("Máximo", step=1, value=int(elegido["maximo"]))
 
                 b1, b2 = st.columns(2)
                 if b1.form_submit_button("Guardar cambios", type="primary", use_container_width=True):
@@ -162,17 +162,17 @@ def render_productos() -> None:
                             },
                             usuario_id=usuario.id,
                         )
-                        st.success("Producto actualizado en MySQL.")
+                        st.success("Producto actualizado correctamente.", icon=":material/check_circle:")
                         st.rerun()
                     except Exception as exc:
-                        st.error(str(exc))
+                        st.error(f"No se pudieron guardar los cambios. {exc}", icon=":material/error:")
                 if b2.form_submit_button("Eliminar producto", use_container_width=True):
                     try:
                         msg = eliminar_producto(elegido["id"])
-                        st.warning(msg)
+                        st.warning(msg, icon=":material/warning:")
                         st.rerun()
                     except Exception as exc:
-                        st.error(str(exc))
+                        st.error(f"No se pudo eliminar el producto. {exc}", icon=":material/error:")
 
     with tab_aux:
         c_cat, c_alm = st.columns(2)
